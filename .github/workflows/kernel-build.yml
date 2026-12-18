@@ -50,8 +50,13 @@ jobs:
       - ${{ github.repository == 'kernel-patches/bpf-rc' && 'ubuntu-latest'
          || format('codebuild-bpf-ci-{0}-{1}', github.run_id, github.run_attempt) }}
       # AWS docs about image override: https://docs.aws.amazon.com/codebuild/latest/userguide/sample-github-action-runners-update-labels.html
-      - image:${{ inputs.arch == 'aarch64' && 'custom-arm-ghcr.io/kernel-patches/runner:kbuilder-debian-aarch64'
-               || 'custom-linux-ghcr.io/kernel-patches/runner:kbuilder-debian-x86_64' }}
+      # Pinned to the 2026-12-16 kbuilder images: the kbuilder-debian-* tags are
+      # rebuilt daily from Debian unstable, and the 2026-12-17 rebuild picked up
+      # glibc 2.44, whose sinh/cosh symbol versions test_progs cannot resolve
+      # on the glibc 2.39 (Ubuntu noble) test runners.
+      - image:${{ inputs.arch == 'aarch64'
+               && 'custom-arm-ghcr.io/kernel-patches/runner@sha256:b893882a67e4d28ac4af160d28827c3f20a8bfc0647346eb8772ddade3c5e4d0'
+               || 'custom-linux-ghcr.io/kernel-patches/runner@sha256:431f080033a5480d35cfebd51de5c8ec6d2edb44b6d8c7ddf5fcfcf00a3cdc7a' }}
     env:
         ARTIFACTS_ARCHIVE: "vmlinux-${{ inputs.arch }}-${{ inputs.toolchain_full }}.tar.zst"
         BPF_NEXT_FETCH_DEPTH: 64 # A bit of history is needed to facilitate incremental builds

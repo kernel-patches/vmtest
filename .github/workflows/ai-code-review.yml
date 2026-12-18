@@ -14,7 +14,11 @@ jobs:
     if: ${{ github.repository == 'kernel-patches/bpf' && vars.AWS_REGION }}
     runs-on:
       - ${{ format('codebuild-bpf-ci-{0}-{1}', github.run_id, github.run_attempt) }}
-      - image:custom-linux-ghcr.io/kernel-patches/runner:kbuilder-debian-x86_64
+      # Pinned to the 2026-12-16 kbuilder images: the kbuilder-debian-* tags are
+      # rebuilt daily from Debian unstable, and the 2026-12-17 rebuild picked up
+      # glibc 2.44, whose sinh/cosh symbol versions test_progs cannot resolve
+      # on the glibc 2.39 (Ubuntu noble) test runners.
+      - image:custom-linux-ghcr.io/kernel-patches/runner@sha256:431f080033a5480d35cfebd51de5c8ec6d2edb44b6d8c7ddf5fcfcf00a3cdc7a
       - instance-size:small
     continue-on-error: true
     outputs:
