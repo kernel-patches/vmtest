@@ -109,7 +109,7 @@ jobs:
           repo-root: ${{ env.REPO_ROOT }}
 
       - name: Setup build environment
-        uses: libbpf/ci/setup-build-env@v4
+        uses: libbpf/ci/setup-build-env@ecec03ffac6c9f675d4cbc466d7d947b6bdda4ae
         with:
           arch: ${{ inputs.arch }}
           gcc-version: ${{ inputs.gcc_version }}
